@@ -98,6 +98,8 @@ ICONS = {
     # merged hash: two lines that join into one, pointing down
     "mergedhash": ("#c026d3", "#701a75",
                    f'<g {S}><path d="M19 12v6c0 9 13 11 13 20v14M45 12v6c0 9-13 11-13 20"/><path d="M25 46l7 7 7-7"/></g>'),
+    # ckpool with no own tag (a group, not one pool): the letters "ck" on slate
+    "ckpoolnotag": ("#64748b", "#1e293b", mono("ck", 28)),
 }
 
 # Default for any pool without an icon, in place of stock's pickaxe, which looks too much like the one in our logo.

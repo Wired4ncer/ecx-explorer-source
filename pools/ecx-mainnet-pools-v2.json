@@ -2134,5 +2134,14 @@
   ],
   "link": "",
   "addresses": []
+ },
+ {
+  "id": 3132,
+  "name": "ckpool (no tag)",
+  "tags": [],
+  "link": "",
+  "addresses": [
+   "bc1qpralxa3ke2vk8yflyjq5z3eefzrqz35snxaazcvq5n8tpug8u8lq6jjwss"
+  ]
  }
 ]
