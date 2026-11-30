@@ -100,6 +100,12 @@ ICONS = {
                    f'<g {S}><path d="M19 12v6c0 9 13 11 13 20v14M45 12v6c0 9-13 11-13 20"/><path d="M25 46l7 7 7-7"/></g>'),
     # ckpool with no own tag (a group, not one pool): the letters "ck" on slate
     "ckpoolnotag": ("#64748b", "#1e293b", mono("ck", 28)),
+    # ECX bridge: a suspension bridge (two towers, sagging main cable, hangers, deck) over water
+    "ecxbridge": ("#3b82f6", "#1e3a8a",
+                  f'<g {S}><path d="M20 16v26M44 16v26M8 42h48"/>'
+                  '<path d="M8 35L20 17Q32 41 44 17L56 35" stroke-width="3"/>'
+                  '<path d="M26 27v15M32 30v12M38 27v15M14 26v16M50 26v16" stroke-width="2"/>'
+                  '<path d="M15 51c3-2.500 6-2.500 9 0s6 2.500 9 0 6-2.500 9 0 6 2.500 9 0" stroke-width="2.500"/></g>'),
 }
 
 # Default for any pool without an icon, in place of stock's pickaxe, which looks too much like the one in our logo.

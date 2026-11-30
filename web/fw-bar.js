@@ -32,7 +32,7 @@
                       'SupaPool': '#a5b4fc', 'betaTests123': '#e879f9', 'Nanaco\'s Solo Mining Farm': '#2dd4bf',
                       'ECX-SOLO': '#a8865a', 'molepool.com': '#60a5fa', 'BCM-ECX-PPLNS': '#d946ef',
                       'Szats.world': '#fde047', 'SegPool': '#cbd5e1', 'vaultnet': '#c8b48a', 'MergedHash': '#ec4899',
-                      'ckpool (no tag)': '#bef264' };
+                      'ckpool (no tag)': '#bef264', 'ECX bridge': '#3b82f6' };
     // pool-registry:ecx-colours end
     // the mining feed and our pool list spell some pools differently ("Antpool" / "AntPool",
     // "Binance" / "Binance Pool"): colour by a loose key so a pool keeps ONE colour from

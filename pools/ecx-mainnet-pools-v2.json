@@ -2143,5 +2143,14 @@
   "addresses": [
    "bc1qpralxa3ke2vk8yflyjq5z3eefzrqz35snxaazcvq5n8tpug8u8lq6jjwss"
   ]
+ },
+ {
+  "id": 3133,
+  "name": "ECX bridge",
+  "tags": [
+   "ECX bridge queue"
+  ],
+  "link": "",
+  "addresses": []
  }
 ]
