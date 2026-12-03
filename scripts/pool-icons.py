@@ -110,6 +110,10 @@ ICONS = {
     "deaconblues": ("#60a5fa", "#1e3a8a",
                     f'<ellipse cx="25" cy="44" rx="8" ry="6" transform="rotate(-20 25 44)" {W}/>'
                     f'<g {S}><path d="M32 42V14"/><path d="M32 14c2 7 12 9 12 18" stroke-width="3.500"/></g>'),
+    # WHEN ASERT?: a question mark (its coinbase text asks when ASERT comes)
+    "whenasert": ("#fde047", "#a16207",
+                  f'<g {S}><path d="M23 24a9 9 0 1 1 13 8c-3 2-4 4-4 8" stroke-width="6"/></g>'
+                  f'<circle cx="32" cy="50" r="4" {W}/>'),
 }
 
 # Default for any pool without an icon, in place of stock's pickaxe, which looks too much like the one in our logo.
