@@ -106,6 +106,10 @@ ICONS = {
                   '<path d="M8 35L20 17Q32 41 44 17L56 35" stroke-width="3"/>'
                   '<path d="M26 27v15M32 30v12M38 27v15M14 26v16M50 26v16" stroke-width="2"/>'
                   '<path d="M15 51c3-2.500 6-2.500 9 0s6 2.500 9 0 6-2.500 9 0 6 2.500 9 0" stroke-width="2.500"/></g>'),
+    # Deacon Blues: an eighth note (head, stem, flag), named after the song
+    "deaconblues": ("#60a5fa", "#1e3a8a",
+                    f'<ellipse cx="25" cy="44" rx="8" ry="6" transform="rotate(-20 25 44)" {W}/>'
+                    f'<g {S}><path d="M32 42V14"/><path d="M32 14c2 7 12 9 12 18" stroke-width="3.500"/></g>'),
 }
 
 # Default for any pool without an icon, in place of stock's pickaxe, which looks too much like the one in our logo.
