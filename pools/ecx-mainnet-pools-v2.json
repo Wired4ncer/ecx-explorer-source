@@ -2170,5 +2170,14 @@
   ],
   "link": "",
   "addresses": []
+ },
+ {
+  "id": 3146,
+  "name": "gbt.ecash.com",
+  "tags": [
+   "/gbt.ecash.com/"
+  ],
+  "link": "https://gbt.ecash.com",
+  "addresses": []
  }
 ]
