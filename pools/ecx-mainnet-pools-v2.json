@@ -2179,5 +2179,14 @@
   ],
   "link": "https://gbt.ecash.com",
   "addresses": []
+ },
+ {
+  "id": 3149,
+  "name": "ecxclaim",
+  "tags": [
+   "/ecxclaim/"
+  ],
+  "link": "",
+  "addresses": []
  }
 ]

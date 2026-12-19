@@ -114,6 +114,9 @@ ICONS = {
     "whenasert": ("#fde047", "#a16207",
                   f'<g {S}><path d="M23 24a9 9 0 1 1 13 8c-3 2-4 4-4 8" stroke-width="6"/></g>'
                   f'<circle cx="32" cy="50" r="4" {W}/>'),
+    "ecxclaim": ("#a855f7", "#6b21a8",
+                 f'<path d="M25 13v34" {S}/><path d="M25 14h22l-6 8 6 8H25z" {W}/>'
+                 f'<path d="M13 50c5-6 33-6 38 0" {S}/>'),
 }
 
 # Default for any pool without an icon, in place of stock's pickaxe, which looks too much like the one in our logo.
