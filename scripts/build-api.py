@@ -140,6 +140,67 @@ patch("bitcoin.routes.js", [
      "            if (e instanceof Error && e.message === 'Invalid Bitcoin address') {\n", 3),
 ], base=API + "/bitcoin")
 
+# Block pages (2026-12-20). To show one block, stock asks the node for every input's previous transaction, one RPC each
+# (block 987,411: 13,868), and goes on after the visitor has left. A crawler piled these up until the api ran out of
+# memory (6 crashes on 2026-12-19). "getblock 3" returns the spent outputs with the block: one call. Inputs without them
+# (a block whose undo data the node lacks) still take the old way. One block at a time needs up to ~200 MB, so: two at
+# once, at most 30 waiting; then "busy" (500, which the edge does not cache).
+patch("bitcoin-api.js", [
+    ("    async $getTxsForBlock(hash, fallbackToCore = false) {\n"
+     "        const verboseBlock = await this.bitcoindClient.getBlock(hash, 2);\n",
+     "    ecxBlocksRunning = 0;\n"
+     "    ecxBlocksWaiting = [];\n"
+     "    /** @asyncUnsafe */\n"
+     "    async $getTxsForBlock(hash, fallbackToCore = false) {\n"
+     "        if (this.ecxBlocksRunning >= 2 && this.ecxBlocksWaiting.length >= 30) {\n"
+     "            throw new Error('busy');\n"
+     "        }\n"
+     "        if (this.ecxBlocksRunning >= 2) {\n"
+     "            await new Promise((resolve) => this.ecxBlocksWaiting.push(resolve)); // woken with the slot already taken\n"
+     "        }\n"
+     "        else {\n"
+     "            this.ecxBlocksRunning++;\n"
+     "        }\n"
+     "        try {\n"
+     "            return await this.$ecxTxsForBlock(hash);\n"
+     "        }\n"
+     "        finally {\n"
+     "            const next = this.ecxBlocksWaiting.shift();\n"
+     "            if (next) {\n"
+     "                next();\n"
+     "            }\n"
+     "            else {\n"
+     "                this.ecxBlocksRunning--;\n"
+     "            }\n"
+     "        }\n"
+     "    }\n"
+     "    /** @asyncUnsafe */\n"
+     "    async $ecxTxsForBlock(hash) {\n"
+     "        const verboseBlock = await this.bitcoindClient.getBlock(hash, 3); // ECX: with the spent outputs\n"),
+    ("        esploraTransaction.vout = transaction.vout.map((vout) => {\n"
+     "            return {\n",
+     "        const ecxVout = (vout) => {\n"
+     "            return {\n"),
+    ("                scriptpubkey_type: this.translateScriptPubKeyType(vout.scriptPubKey.type),\n"
+     "            };\n"
+     "        });\n",
+     "                scriptpubkey_type: this.translateScriptPubKeyType(vout.scriptPubKey.type),\n"
+     "            };\n"
+     "        };\n"
+     "        esploraTransaction.vout = transaction.vout.map(ecxVout);\n"),
+    ("                prevout: null,\n", "                prevout: vin.prevout ? ecxVout(vin.prevout) : null, // ECX: from getblock 3\n"),
+    ("            const innerTx = await this.$getRawTransaction(transaction.vin[i].txid, false, false);\n"
+     "            transaction.vin[i].prevout = innerTx.vout[transaction.vin[i].vout];\n"
+     "            transaction_utils_1.default.addInnerScriptsToVin(transaction.vin[i]);\n"
+     "            totalIn += innerTx.vout[transaction.vin[i].vout].value;\n",
+     "            if (!transaction.vin[i].prevout) { // ECX: already there from getblock 3\n"
+     "                const innerTx = await this.$getRawTransaction(transaction.vin[i].txid, false, false);\n"
+     "                transaction.vin[i].prevout = innerTx.vout[transaction.vin[i].vout];\n"
+     "            }\n"
+     "            transaction_utils_1.default.addInnerScriptsToVin(transaction.vin[i]);\n"
+     "            totalIn += transaction.vin[i].prevout.value;\n"),
+], base=API + "/bitcoin")
+
 # five exchanges for BITCOIN's price, so fiat was off (FIAT_PRICE_ENABLED=false) and the explorer showed no values.
 # Now one feed: ecpool.tech's /api/pool/market via the guard's /fw-market.json (127.0.0.1:8082, same proxy the pill
 # uses). It takes `ecxAvg` (the mean of wECX on Jupiter + native ECX on neoxa — what the pool site's "≈ $" lines use),

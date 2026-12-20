@@ -1,0 +1,71 @@
+--- a/api/bitcoin/bitcoin-api.js
++++ b/api/bitcoin/bitcoin-api.js
+@@ -98,6 +98,33 @@
+     }
+     /** @asyncUnsafe */
++    ecxBlocksRunning = 0;
++    ecxBlocksWaiting = [];
++    /** @asyncUnsafe */
+     async $getTxsForBlock(hash, fallbackToCore = false) {
+-        const verboseBlock = await this.bitcoindClient.getBlock(hash, 2);
++        if (this.ecxBlocksRunning >= 2 && this.ecxBlocksWaiting.length >= 30) {
++            throw new Error('busy');
++        }
++        if (this.ecxBlocksRunning >= 2) {
++            await new Promise((resolve) => this.ecxBlocksWaiting.push(resolve)); // woken with the slot already taken
++        }
++        else {
++            this.ecxBlocksRunning++;
++        }
++        try {
++            return await this.$ecxTxsForBlock(hash);
++        }
++        finally {
++            const next = this.ecxBlocksWaiting.shift();
++            if (next) {
++                next();
++            }
++            else {
++                this.ecxBlocksRunning--;
++            }
++        }
++    }
++    /** @asyncUnsafe */
++    async $ecxTxsForBlock(hash) {
++        const verboseBlock = await this.bitcoindClient.getBlock(hash, 3); // ECX: with the spent outputs
+         const transactions = [];
+         for (const tx of verboseBlock.tx) {
+@@ -264,5 +291,5 @@
+             status: { confirmed: false },
+         };
+-        esploraTransaction.vout = transaction.vout.map((vout) => {
++        const ecxVout = (vout) => {
+             return {
+                 value: Math.round(vout.value * 100000000),
+@@ -273,9 +300,10 @@
+                 scriptpubkey_type: this.translateScriptPubKeyType(vout.scriptPubKey.type),
+             };
+-        });
++        };
++        esploraTransaction.vout = transaction.vout.map(ecxVout);
+         esploraTransaction.vin = transaction.vin.map((vin) => {
+             return {
+                 is_coinbase: !!vin.coinbase,
+-                prevout: null,
++                prevout: vin.prevout ? ecxVout(vin.prevout) : null, // ECX: from getblock 3
+                 scriptsig: vin.scriptSig && vin.scriptSig.hex || vin.coinbase || '',
+                 scriptsig_asm: vin.scriptSig ? transaction_utils_1.default.convertScriptSigAsm(vin.scriptSig.hex) : (vin.coinbase ? transaction_utils_1.default.convertScriptSigAsm(vin.coinbase) : ''),
+@@ -395,8 +423,10 @@
+                 continue;
+             }
+-            const innerTx = await this.$getRawTransaction(transaction.vin[i].txid, false, false);
+-            transaction.vin[i].prevout = innerTx.vout[transaction.vin[i].vout];
++            if (!transaction.vin[i].prevout) { // ECX: already there from getblock 3
++                const innerTx = await this.$getRawTransaction(transaction.vin[i].txid, false, false);
++                transaction.vin[i].prevout = innerTx.vout[transaction.vin[i].vout];
++            }
+             transaction_utils_1.default.addInnerScriptsToVin(transaction.vin[i]);
+-            totalIn += innerTx.vout[transaction.vin[i].vout].value;
++            totalIn += transaction.vin[i].prevout.value;
+         }
+         if (lazyPrevouts && transaction.vin.length > 12) {
