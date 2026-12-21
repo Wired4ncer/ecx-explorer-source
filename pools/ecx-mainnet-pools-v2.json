@@ -2188,5 +2188,17 @@
   ],
   "link": "",
   "addresses": []
+ },
+ {
+  "id": 3150,
+  "name": "fxha solo",
+  "tags": [
+   "/fxha-solo-sole-payee-rule/"
+  ],
+  "link": "",
+  "addresses": [],
+  "soleAddresses": [
+   "bc1q03fp35fxdxga6w4d5uxuhcftup4hd8ct2hmh6g"
+  ]
  }
 ]

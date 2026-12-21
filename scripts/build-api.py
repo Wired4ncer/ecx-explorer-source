@@ -95,6 +95,41 @@ patch("blocks.js", [
     ("calcBitsDifference)(this.currentBits, block.bits)", "calcBitsDifference)(ecxPrevBits, block.bits)", 2),
 ])
 
+# Sole-payee rule (2026-12-21, "fxha solo"). A pool entry may carry `soleAddresses`: a block whose coinbase pays
+# exactly ONE address, and that address is listed there, belongs to that pool. Checked only AFTER every stock rule
+# (addresses, then tags, in list order) found nothing, so a tagged block of the same miner keeps its tag's pool and a
+# pool block that merely pays the address (one payee among many) is never touched. Stock code never reads the field;
+# the database drops it, so it is read from the JSON list in memory (`this.miningPools`, set at every list load) and
+# mapped to the database row by its unique id. Also used when a new list re-checks the Unknown blocks.
+patch("pools-parser.js", [
+    ("                    return pools[i];\n"
+     "                }\n"
+     "            }\n"
+     "        }\n"
+     "    }\n"
+     "    /**\n"
+     "     * Manually add the 'unknown pool'\n",
+     "                    return pools[i];\n"
+     "                }\n"
+     "            }\n"
+     "        }\n"
+     "        // ECX: sole-payee rule, only when nothing above matched (build-api.py)\n"
+     "        const ecxPayees = [...new Set(Array.isArray(addresses) ? addresses.filter((a) => typeof a === 'string' && a) : [])];\n"
+     "        if (ecxPayees.length === 1) {\n"
+     "            for (const jp of (Array.isArray(this.miningPools) ? this.miningPools : [])) {\n"
+     "                if (Array.isArray(jp.soleAddresses) && jp.soleAddresses.indexOf(ecxPayees[0]) !== -1) {\n"
+     "                    const hit = pools.find((p) => (p.uniqueId !== undefined ? p.uniqueId : p.id) === jp.id);\n"
+     "                    if (hit) {\n"
+     "                        return hit;\n"
+     "                    }\n"
+     "                }\n"
+     "            }\n"
+     "        }\n"
+     "    }\n"
+     "    /**\n"
+     "     * Manually add the 'unknown pool'\n"),
+])
+
 # Address search (2026-11-25). ElectrumX caps an address's history (MAX_SEND) but its balance and coin lists read every
 # coin of the address, with no cap (guard.conf also answers 404 for coin lists): one huge address could use up its memory. So ask for the history first; when that
 # is refused, nothing else is asked. The scripthash routes have no such check: guard.conf answers 404 for them.

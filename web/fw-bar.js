@@ -33,7 +33,7 @@
                       'ECX-SOLO': '#a8865a', 'molepool.com': '#60a5fa', 'BCM-ECX-PPLNS': '#d946ef',
                       'Szats.world': '#fde047', 'SegPool': '#cbd5e1', 'vaultnet': '#c8b48a', 'MergedHash': '#ec4899',
                       'ckpool (no tag)': '#bef264', 'ECX bridge': '#3b82f6', 'Deacon Blues': '#60a5fa',
-                      'WHEN ASERT?': '#fde047', 'gbt.ecash.com': '#c8b48a', 'ecxclaim': '#a855f7' };
+                      'WHEN ASERT?': '#fde047', 'gbt.ecash.com': '#c8b48a', 'ecxclaim': '#a855f7', 'fxha solo': '#67e8f9' };
     // pool-registry:ecx-colours end
     // the mining feed and our pool list spell some pools differently ("Antpool" / "AntPool",
     // "Binance" / "Binance Pool"): colour by a loose key so a pool keeps ONE colour from
