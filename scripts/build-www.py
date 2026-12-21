@@ -45,6 +45,60 @@ padding:4px 10px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;font:12
 <script>(function(){var n=document.getElementById('ecx-note');function p(){var m=window.innerWidth<992&&document.querySelector('main');if(m){if(n.parentNode!==m)m.insertBefore(n,m.firstChild)}else if(n.parentNode!==document.body)document.body.appendChild(n)}
 new MutationObserver(p).observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',p);p()})();</script>"""
 
+# ASERT difficulty panel (2026-12-21). From block 987,840 the difficulty moves after EVERY block (ASERT, 2-day
+# half-life), so stock's epoch bar, "Previous" retarget, "Remaining" blocks and retarget estimate no longer describe the
+# chain. The difficulty widgets' stock contents are hidden and replaced by: the tip block's difficulty, its change at the
+# last block and over 24 h (tip vs the block at or before the tip time - 24 h, refused if that block is > 3 h older than the mark).
+# Same-origin GETs only (/api/v1/blocks, /api/v1/mining/blocks/timestamp, /api/v1/blocks/<h>), at most once a minute.
+# Halving mode (.halving) and the Next Halving item are left alone. Our nodes copy the widget's _ngcontent attribute so
+# the stock styles apply. English only, like the rest of our additions.
+ASERT = """<style id="ecx-asert-style">
+.ecx-asert>.epoch-progress,.ecx-asert>.difficulty-stats:not(.ecx-gen),.ecx-asert>.item.ecx-hide{display:none!important}
+.ecx-asert>.item.ecx-gen,.ecx-asert>.difficulty-stats.ecx-gen>.item{display:table-cell!important}
+.ecx-asert>.ecx-asert-note{width:100%;text-align:center;font-size:12px;color:var(--transparent-fg);margin-top:8px}
+@media (max-width:484px),(min-width:768px) and (max-width:991px){app-difficulty-mining .ecx-asert>.item:not(.ecx-gen){display:none!important}}
+</style><script id="ecx-asert">(function(){
+var D=null,busy=0,last=0,SEL='app-difficulty .difficulty-adjustment-container:not(.halving),app-difficulty-mining .difficulty-adjustment-container';
+function j(u){return fetch(u,{credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function fd(d){return (d/1e9).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' G'}
+function pc(x){if(x==null||!isFinite(x))return '\u2014';var r=Math.round(x*1000)/10;return (r>=0?'+':'\u2212')+Math.abs(r).toFixed(1)+' %'}
+function col(x){return x==null||!isFinite(x)||Math.round(x*1000)===0?'':(x>0?'var(--green)':'var(--red)')}
+function load(){if(busy||Date.now()-last<55000)return;busy=1;
+j('/api/v1/blocks').then(function(b){var t=b[0],p=b[1];if(!t||!(t.difficulty>0))throw 0;
+var n={h:t.height,d:t.difficulty,d1:p&&p.height===t.height-1&&p.difficulty>0?t.difficulty/p.difficulty-1:null,d24:null};
+var mark=t.timestamp-86400;if(!(mark>0)){D=n;return}
+return j('/api/v1/mining/blocks/timestamp/'+mark).then(function(x){
+var at=Date.parse(x.timestamp)/1000;if(!(x.height>0)||!(at>=mark-10800)||!(at<=mark))throw 0;
+return j('/api/v1/blocks/'+x.height).then(function(o){var a=o&&o[0];if(a&&a.height===x.height&&a.difficulty>0)n.d24=t.difficulty/a.difficulty-1})
+}).catch(function(){}).then(function(){D=n})
+}).catch(function(){}).then(function(){busy=0;last=Date.now();paint()})}
+function el(tag,cls,ng,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(ng)e.setAttribute(ng,'');if(txt!=null)e.textContent=txt;return e}
+function item(ng,mining,label,value,sub,colour){var i=el('div','item ecx-gen',ng);
+if(mining)i.appendChild(el('h5','card-title',ng,label));
+var v=el('div','card-text'+(mining?'':' bigger'),ng,value);if(colour)v.style.color=colour;i.appendChild(v);
+i.appendChild(el('div','symbol',ng,mining?sub:label));return i}
+function paint(){if(!D)return;var key=D.h+'|'+D.d+'|'+D.d1+'|'+D.d24;
+document.querySelectorAll(SEL).forEach(function(c){
+if(c.getAttribute('data-ecx-key')===key&&c.querySelector(':scope>.ecx-gen'))return;
+var ng=null;for(var k=0;k<c.attributes.length;k++)if(c.attributes[k].name.indexOf('_ngcontent')===0)ng=c.attributes[k].name;
+c.querySelectorAll(':scope>.ecx-gen').forEach(function(x){x.remove()});
+c.classList.add('ecx-asert');c.setAttribute('data-ecx-key',key);
+var mining=!!c.closest('app-difficulty-mining'),h=D.h.toLocaleString('en-US');
+if(mining){var st=[].filter.call(c.children,function(x){return x.classList.contains('item')&&!x.classList.contains('ecx-gen')});
+st.slice(0,2).forEach(function(x){x.classList.add('ecx-hide')});
+var f=st[0]||null;
+c.insertBefore(item(ng,1,'Difficulty',fd(D.d),'block '+h),f);
+c.insertBefore(item(ng,1,'Last 24 h',pc(D.d24),'adjusts every block',col(D.d24)),f);
+c.title='ASERT: the difficulty adjusts after every block (2-day half-life)';
+}else{var s=el('div','difficulty-stats ecx-gen',ng);
+s.appendChild(item(ng,0,'Difficulty \u00b7 block '+h,fd(D.d)));
+s.appendChild(item(ng,0,'Last block',pc(D.d1),null,col(D.d1)));
+s.appendChild(item(ng,0,'Last 24 h',pc(D.d24),null,col(D.d24)));
+c.appendChild(s);c.appendChild(el('div','ecx-asert-note ecx-gen',ng,'Adjusts after every block (ASERT, 2-day half-life)'))}})}
+var q=0;new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;paint();if(document.querySelector(SEL))load()},150)}).observe(document.documentElement,{childList:true,subtree:true});
+function tick(){if(document.querySelector(SEL))load()}setInterval(tick,60000);setTimeout(tick,1500);setTimeout(tick,5000);
+})();</script>"""
+
 # The AGPL's source offer and the Mempool trademark policy's attribution, at the end of every page (2026-11-05).
 SOURCE_URL = "https://github.com/Wired4ncer/ecx-explorer-source"
 # Sets the chosen skin before first paint. Accepts only the five names (fw-bar.js and fw-mempool.css hold the rest).
@@ -185,7 +239,7 @@ for idx in sorted(out.glob("*/index.html")):
         if html.count(a) != 1:
             sys.exit(f"{idx}: stock tag found {html.count(a)}x, expected 1: {a[:70]}")
         html = html.replace(a, b)
-    html = html.replace("</head>", SKIN_BOOT + STYLE + HIDE + COLOUR_STYLE + "</head>", 1)
+    html = html.replace("</head>", SKIN_BOOT + STYLE + HIDE + COLOUR_STYLE + ASERT + "</head>", 1)
     if html.count("</body>") != 1:
         sys.exit(f"{idx}: expected one </body>")
     html = html.replace("</body>", LEGAL + NOTE + "</body>")
