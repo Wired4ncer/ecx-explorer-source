@@ -130,6 +130,46 @@ patch("pools-parser.js", [
      "     * Manually add the 'unknown pool'\n"),
 ])
 
+# Sole-payee rule, start-up fix (2026-12-21 eve). Stock loads the pool JSON into memory (setMiningPools) ONLY when its
+# sha changed; on any other start `miningPools` stays [] and the sole-payee rule above never fires for new blocks (seen
+# live: REV 33's installer restarts the api twice, so 987,921+ stayed Unknown). So on an unchanged sha with an empty
+# list: load it into memory (no DB migration: the DB already has this list), then re-check the Unknown blocks once, so
+# blocks indexed while the list was missing get their name. Runs once per start, before the disk cache is loaded.
+patch("pools-updater.js", [
+    ("            if (this.currentSha !== null && this.currentSha === githubSha) {\n"
+     "                return;\n"
+     "            }\n",
+     "            if (this.currentSha !== null && this.currentSha === githubSha) {\n"
+     "                // ECX: memory list missing on a plain restart (build-api.py, sole-payee rule)\n"
+     "                if (!(Array.isArray(pools_parser_1.default.miningPools) && pools_parser_1.default.miningPools.length)) {\n"
+     "                    const ecxPools = await this.query(this.poolsUrl);\n"
+     "                    if (Array.isArray(ecxPools) && ecxPools.length) {\n"
+     "                        pools_parser_1.default.setMiningPools(ecxPools);\n"
+     "                        logger_1.default.info(`ECX: pools-v2.json loaded into memory (${ecxPools.length} pools, sha unchanged)`, this.tag);\n"
+     "                        if (config_1.default.DATABASE.ENABLED === true) {\n"
+     "                            // re-check Unknown; ask for a hashrate re-index only if a block changed (review MED, 12-21)\n"
+     "                            const ecxMining = require(\"../api/mining/mining\").default;\n"
+     "                            const ecxFlag = ecxMining.reindexHashrateRequested;\n"
+     "                            const ecxUnknown = await require(\"../repositories/PoolsRepository\").default.$getUnknownPool();\n"
+     "                            const ecxCount = async () => (await database_1.default.query('SELECT COUNT(*) AS n FROM blocks WHERE pool_id = ?', [ecxUnknown.id]))[0][0].n;\n"
+     "                            const ecxBefore = await ecxCount();\n"
+     "                            await pools_parser_1.default.$reindexBlocksForPool(ecxUnknown.id);\n"
+     "                            const ecxAfter = await ecxCount();\n"
+     "                            if (ecxAfter === ecxBefore) {\n"
+     "                                ecxMining.reindexHashrateRequested = ecxFlag;\n"
+     "                            }\n"
+     "                            logger_1.default.info(`ECX: Unknown blocks re-checked: ${ecxBefore} -> ${ecxAfter}`, this.tag);\n"
+     "                        }\n"
+     "                    } else {\n"
+     "                        // fetch failed: retry in ~10 min like stock's catch, not in a week (review LOW, 12-21)\n"
+     "                        logger_1.default.err(`ECX: could not load pools-v2.json into memory; retrying in 10 minutes`, this.tag);\n"
+     "                        this.lastRun = now - Math.max(config_1.default.MEMPOOL.POOLS_UPDATE_DELAY - 600, 600);\n"
+     "                    }\n"
+     "                }\n"
+     "                return;\n"
+     "            }\n"),
+], base="/backend/package/tasks")
+
 # Address search (2026-11-25). ElectrumX caps an address's history (MAX_SEND) but its balance and coin lists read every
 # coin of the address, with no cap (guard.conf also answers 404 for coin lists): one huge address could use up its memory. So ask for the history first; when that
 # is refused, nothing else is asked. The scripthash routes have no such check: guard.conf answers 404 for them.
