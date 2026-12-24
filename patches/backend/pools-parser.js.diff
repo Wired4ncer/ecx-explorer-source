@@ -1,0 +1,19 @@
+--- a/api/pools-parser.js
++++ b/api/pools-parser.js
+@@ -145,4 +145,16 @@
+             }
+         }
++        // ECX: sole-payee rule, only when nothing above matched (build-api.py)
++        const ecxPayees = [...new Set(Array.isArray(addresses) ? addresses.filter((a) => typeof a === 'string' && a) : [])];
++        if (ecxPayees.length === 1) {
++            for (const jp of (Array.isArray(this.miningPools) ? this.miningPools : [])) {
++                if (Array.isArray(jp.soleAddresses) && jp.soleAddresses.indexOf(ecxPayees[0]) !== -1) {
++                    const hit = pools.find((p) => (p.uniqueId !== undefined ? p.uniqueId : p.id) === jp.id);
++                    if (hit) {
++                        return hit;
++                    }
++                }
++            }
++        }
+     }
+     /**

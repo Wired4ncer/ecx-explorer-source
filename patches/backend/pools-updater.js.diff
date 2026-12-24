@@ -1,0 +1,33 @@
+--- a/tasks/pools-updater.js
++++ b/tasks/pools-updater.js
+@@ -54,4 +54,30 @@
+             logger_1.default.debug(`pools-v2.json sha | Current: ${this.currentSha} | Github: ${githubSha}`, this.tag);
+             if (this.currentSha !== null && this.currentSha === githubSha) {
++                // ECX: memory list missing on a plain restart (build-api.py, sole-payee rule)
++                if (!(Array.isArray(pools_parser_1.default.miningPools) && pools_parser_1.default.miningPools.length)) {
++                    const ecxPools = await this.query(this.poolsUrl);
++                    if (Array.isArray(ecxPools) && ecxPools.length) {
++                        pools_parser_1.default.setMiningPools(ecxPools);
++                        logger_1.default.info(`ECX: pools-v2.json loaded into memory (${ecxPools.length} pools, sha unchanged)`, this.tag);
++                        if (config_1.default.DATABASE.ENABLED === true) {
++                            // re-check Unknown; ask for a hashrate re-index only if a block changed (review MED, 12-21)
++                            const ecxMining = require("../api/mining/mining").default;
++                            const ecxFlag = ecxMining.reindexHashrateRequested;
++                            const ecxUnknown = await require("../repositories/PoolsRepository").default.$getUnknownPool();
++                            const ecxCount = async () => (await database_1.default.query('SELECT COUNT(*) AS n FROM blocks WHERE pool_id = ?', [ecxUnknown.id]))[0][0].n;
++                            const ecxBefore = await ecxCount();
++                            await pools_parser_1.default.$reindexBlocksForPool(ecxUnknown.id);
++                            const ecxAfter = await ecxCount();
++                            if (ecxAfter === ecxBefore) {
++                                ecxMining.reindexHashrateRequested = ecxFlag;
++                            }
++                            logger_1.default.info(`ECX: Unknown blocks re-checked: ${ecxBefore} -> ${ecxAfter}`, this.tag);
++                        }
++                    } else {
++                        // fetch failed: retry in ~10 min like stock's catch, not in a week (review LOW, 12-21)
++                        logger_1.default.err(`ECX: could not load pools-v2.json into memory; retrying in 10 minutes`, this.tag);
++                        this.lastRun = now - Math.max(config_1.default.MEMPOOL.POOLS_UPDATE_DELAY - 600, 600);
++                    }
++                }
+                 return;
+             }

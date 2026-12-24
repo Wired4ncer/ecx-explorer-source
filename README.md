@@ -15,7 +15,7 @@ The site runs these unmodified, pinned images with the changes below applied on 
 
 | Path | What it is |
 |---|---|
-| `patches/backend/` | Every changed backend file, as a diff against the image: ECX difficulty rule and price, kernel version hidden, websocket rate limit |
+| `patches/backend/` | Every changed backend file, as a diff against the image: ECX difficulty rule and price, kernel version hidden, websocket rate limit, pool rules, hashrate chart from the fork on |
 | `scripts/build-api.py` | Writes those patched files from the image |
 | `scripts/build-www.py` | Patches the frontend tree: ECX name and icons, ECX units, pool list, link previews, marks and logo files removed |
 | `web/guard.conf` | The read-only nginx in front of the site: GET and HEAD only, adds the two files below |

@@ -336,3 +336,16 @@ patch("price-updater.js", [
      "            this.latestGoodPrices[currency] = -1; // ECX: no stale price shown as live\n"
      "        }\n"),
 ], base="/backend/package/tasks")
+
+# The hashrate + difficulty chart starts at the fork. The database also holds Bitcoin's days before it,
+# at ~4,000 times ECX's hashrate, so on every range over 1 month ECX was a flat line at 0. Fork = block 973,728,
+# 2026-10-29 18:59 UTC. A daily point covers the 24 h BEFORE its date: 10-30 still mixes both chains, so the first one shown is
+# 10-31 00:00 UTC (1793404800). Only this answer is filtered; the stored rows and the indexer stay as they are.
+patch("mining-routes.js", [
+    ("            const hashrates = await HashratesRepository_1.default.$getNetworkDailyHashrate(req.params.interval);\n",
+     "            const hashrates = (await HashratesRepository_1.default.$getNetworkDailyHashrate(req.params.interval))\n"
+     "                .filter((row) => row.timestamp >= 1793404800); // ECX: from the first full day after the fork\n"),
+    ("            const difficulty = await DifficultyAdjustmentsRepository_1.default.$getAdjustments(req.params.interval, false);\n",
+     "            const difficulty = (await DifficultyAdjustmentsRepository_1.default.$getAdjustments(req.params.interval, false))\n"
+     "                .filter((row) => row.height >= 973728); // ECX: from the fork block\n"),
+], base="/backend/package/api/mining")

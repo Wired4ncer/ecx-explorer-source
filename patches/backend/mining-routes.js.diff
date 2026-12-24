@@ -1,0 +1,13 @@
+--- a/api/mining/mining-routes.js
++++ b/api/mining/mining-routes.js
+@@ -192,6 +192,8 @@
+         }
+         try {
+-            const hashrates = await HashratesRepository_1.default.$getNetworkDailyHashrate(req.params.interval);
+-            const difficulty = await DifficultyAdjustmentsRepository_1.default.$getAdjustments(req.params.interval, false);
++            const hashrates = (await HashratesRepository_1.default.$getNetworkDailyHashrate(req.params.interval))
++                .filter((row) => row.timestamp >= 1793404800); // ECX: from the first full day after the fork
++            const difficulty = (await DifficultyAdjustmentsRepository_1.default.$getAdjustments(req.params.interval, false))
++                .filter((row) => row.height >= 973728); // ECX: from the fork block
+             const blockCount = await BlocksRepository_1.default.$blockCount(null, null);
+             res.header('Pragma', 'public');
