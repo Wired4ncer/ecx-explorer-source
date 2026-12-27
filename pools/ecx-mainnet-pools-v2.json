@@ -2200,5 +2200,23 @@
   "soleAddresses": [
    "bc1q03fp35fxdxga6w4d5uxuhcftup4hd8ct2hmh6g"
   ]
+ },
+ {
+  "id": 3156,
+  "name": "ecash.exchange",
+  "tags": [
+   "/ecash.exchange/"
+  ],
+  "link": "",
+  "addresses": []
+ },
+ {
+  "id": 3152,
+  "name": "miners.science",
+  "tags": [
+   "/miners.science/"
+  ],
+  "link": "",
+  "addresses": []
  }
 ]

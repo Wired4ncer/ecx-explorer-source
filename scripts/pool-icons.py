@@ -119,6 +119,12 @@ ICONS = {
                  f'<path d="M13 50c5-6 33-6 38 0" {S}/>'),
     # fxha solo (12-21): letters "fx" like ckpool's "ck"; one miner's untagged solo blocks, no logo of theirs
     "fxhasolo": ("#67e8f9", "#0e7490", mono("fx", 26)),
+    # ecash.exchange (12-26): two arrows, one each way; our drawing, no logo of theirs
+    "ecashexchange": ("#a78bfa", "#5b21b6",
+                      f'<path d="M15 25h32M39 16l9 9-9 9" {S}/><path d="M49 41H17M25 32l-9 9 9 9" {S}/>'),
+    # miners.science (12-26): a laboratory flask; our drawing, no logo of theirs
+    "minersscience": ("#bef264", "#3f6212",
+                      f'<path d="M25 12h14M28 12v14L16 48c-1 2 0 4 3 4h26c3 0 4-2 3-4L36 26V12" {S}/><path d="M22 41h20" {S}/>'),
 }
 
 # Default for any pool without an icon, in place of stock's pickaxe, which looks too much like the one in our logo.
