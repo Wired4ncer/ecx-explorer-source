@@ -125,6 +125,12 @@ ICONS = {
     # miners.science (12-26): a laboratory flask; our drawing, no logo of theirs
     "minersscience": ("#bef264", "#3f6212",
                       f'<path d="M25 12h14M28 12v14L16 48c-1 2 0 4 3 4h26c3 0 4-2 3-4L36 26V12" {S}/><path d="M22 41h20" {S}/>'),
+    # Solo hash (12-30): one playing card with a hash sign = a game for one; our drawing, no logo of theirs. Not a bare
+    # hash sign: euhashme has that, also in blue.
+    "solohash": ("#3b82f6", "#1e3a8a",
+                 f'<g transform="rotate(10 32 32)"><rect x="19" y="13" width="26" height="38" rx="4" {W}/>'
+                 '<path d="M30 23l-2 18M37 23l-2 18M24.500 28.500h15M24 35.500h15" fill="none" stroke="#1e3a8a" '
+                 'stroke-width="3" stroke-linecap="round"/></g>'),
 }
 
 # Default for any pool without an icon, in place of stock's pickaxe, which looks too much like the one in our logo.

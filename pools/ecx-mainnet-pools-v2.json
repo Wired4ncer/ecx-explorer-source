@@ -2218,5 +2218,14 @@
   ],
   "link": "",
   "addresses": []
+ },
+ {
+  "id": 3173,
+  "name": "Solo hash",
+  "tags": [
+   "Solo hash"
+  ],
+  "link": "",
+  "addresses": []
  }
 ]
